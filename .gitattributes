@@ -1,0 +1,3 @@
+# Store all text files with LF endings, even on Windows.
+# Shell scripts, YAML and Makefiles break or produce noisy diffs with CRLF.
+* text=auto eol=lf

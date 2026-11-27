@@ -1,0 +1,61 @@
+[project]
+name = "aisre"
+version = "0.1.0"
+description = "AI Site Reliability Engineer built on a durable workflow engine"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic>=1.13",
+    "psycopg[binary]>=3.2",
+]
+
+[project.scripts]
+aisre = "aisre.cli:main"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.11",
+    "pre-commit>=3.8",
+    "pytest>=8.3",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["uv_build>=0.8,<1"]
+build-backend = "uv_build"
+
+# ---------- ruff (lint + format) ----------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/F: pycodestyle + pyflakes, I: import sorting, UP: modern syntax,
+# B: common bugs, SIM: simplifications
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+# ---------- mypy (types) ----------
+[tool.mypy]
+python_version = "3.12"
+files = ["src", "tests"]
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+# The engine is the system-design core, so it gets the strictest checks.
+# (mypy does not allow `strict = true` per module, so the flags are listed.)
+[[tool.mypy.overrides]]
+module = "aisre.engine.*"
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_calls = true
+disallow_untyped_decorators = true
+disallow_any_generics = true
+warn_return_any = true
+no_implicit_reexport = true
+strict_equality = true
+
+# ---------- pytest ----------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
