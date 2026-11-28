@@ -3,6 +3,9 @@
 Subcommands (`api`, `worker`, `chaos`) are added in later phases.
 """
 
+import utils.http_session
+import utils.transport
+import utils.session
 import argparse
 from importlib.metadata import version
 
