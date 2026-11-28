@@ -75,13 +75,18 @@ docs/         # PLAN.md, DESIGN.md, adr/
 ### Commands
 Keep this section up to date as commands are added (prefer `make` targets).
 ```
-make setup        # uv sync, pre-commit
-make db-up        # docker compose up postgres
-make test         # pytest
-make lint         # ruff + mypy
-make kind-up      # create kind cluster + install monitoring + demo app
-make kind-down
+make setup        # uv sync, pre-commit install, create .env from .env.example if missing
+make db-up        # docker compose up postgres, wait until healthy
+make db-down      # stop postgres (data kept in the pgdata volume)
+make migrate      # alembic upgrade head
+make test         # pytest (needs db-up)
+make lint         # ruff check + ruff format --check + mypy
+make fmt          # ruff format + ruff check --fix
+make kind-up      # (Phase 2) create kind cluster + install monitoring + demo app
+make kind-down    # (Phase 2)
 ```
+Running a tool directly with DB settings: `uv run --env-file .env <cmd>` (e.g. `alembic current`).
+Make on Windows is GnuWin32 Make 3.81; keep recipes to plain `uv`/`docker` commands so they work under both `sh` and `cmd.exe`.
 
 ### Workflow conventions
 - Small, focused commits with conventional messages (`feat(engine): ...`, `fix(tools): ...`).
