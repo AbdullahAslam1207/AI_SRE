@@ -9,14 +9,21 @@ Rough pace at full-time effort: ~1 week per phase (Phase 1 and Phase 3 may take 
 
 ## Phase 0 — Project foundation
 **Build**
-- [ ] Repo skeleton (layout as in CLAUDE.md), `pyproject.toml` with uv, ruff, mypy, pytest
-- [ ] `docker-compose.yml` with Postgres 16; `.env.example`; Makefile
-- [ ] Alembic set up; first empty migration runs
-- [ ] `aisre` CLI entry point with `--help`
+- [x] Repo skeleton (layout as in CLAUDE.md), `pyproject.toml` with uv, ruff, mypy, pytest
+- [x] `docker-compose.yml` with Postgres 16; `.env.example`; Makefile
+- [x] Alembic set up; first empty migration runs
+- [x] `aisre` CLI entry point with `--help`
 
 **Study now:** uv basics, Docker Compose volumes and healthchecks, what a DB migration is.
 
-**Done when:** `make setup && make db-up && make test` passes on a fresh clone.
+**Done when:** `make setup && make db-up && make test` passes on a fresh clone. ✅ (verified 2026-11-28)
+
+**Notes / changes:**
+- Added pre-commit (ruff, mypy, basic file checks); `make setup` installs the hook.
+- Alembic needs SQLAlchemy, but it is used only inside `db/migrations/env.py`. Migrations are plain SQL via `op.execute`; no ORM, no autogenerate.
+- Make on Windows is GnuWin32 Make 3.81 (`winget install GnuWin32.Make`), so recipes stay shell-neutral.
+- `make setup` creates `.env` from `.env.example` when it is missing, so a fresh clone works with no manual step.
+- DB tests fail (not skip) when Postgres is down.
 
 ---
 
