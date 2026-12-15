@@ -2,7 +2,7 @@
 so running the suite never touches your dev data."""
 
 import os
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import psycopg
@@ -12,6 +12,7 @@ from alembic.config import Config
 from psycopg import sql
 
 from aisre.db.config import database_url
+from aisre.engine.worker import Worker, WorkerConfig
 
 TEST_DB = "aisre_test"
 ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
@@ -46,3 +47,32 @@ def conn(test_db_url: str) -> Iterator[psycopg.Connection]:
     with psycopg.connect(test_db_url, autocommit=True) as c:
         c.execute("TRUNCATE signals, steps, tasks, workflow_runs")
         yield c
+
+
+@pytest.fixture
+def make_worker(conn: psycopg.Connection, test_db_url: str) -> Iterator[Callable[..., Worker]]:
+    """Build in-process workers with short, test-friendly timings."""
+    workers: list[Worker] = []
+
+    def make(**overrides: float) -> Worker:
+        settings = {
+            "lease_seconds": 5.0,
+            "heartbeat_seconds": 1.0,
+            "poll_seconds": 0.05,
+            "backoff_base_seconds": 0.0,
+        }
+        worker = Worker(WorkerConfig(**(settings | overrides)), conninfo=test_db_url)
+        workers.append(worker)
+        return worker
+
+    yield make
+    for worker in workers:
+        worker.close()
+
+
+def drain(worker: Worker) -> int:
+    """Run tasks until none are due; return how many ran."""
+    count = 0
+    while worker.run_once():
+        count += 1
+    return count
