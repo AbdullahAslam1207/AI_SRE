@@ -29,18 +29,28 @@ Rough pace at full-time effort: ~1 week per phase (Phase 1 and Phase 3 may take 
 
 ## Phase 1 — Durable workflow engine (system-design core)
 **Build**
-- [ ] Tables: `workflow_runs`, `steps`, `tasks` (queue), with status state machines
-- [ ] Python API: define a workflow as a function; `ctx.step("name", fn, *args)` persists results
-- [ ] Workers claim tasks with `FOR UPDATE SKIP LOCKED`, hold a lease, send heartbeats
-- [ ] Reclaim expired leases; retries with exponential backoff + max attempts
-- [ ] Idempotency keys for side-effecting steps
-- [ ] Pause/resume a workflow while it waits on an external signal (needed later for human approval)
-- [ ] Tests: crash mid-step → resumes; two workers never run the same task; retries stop at the limit
-- [ ] `docs/adr/0001-build-own-engine-on-postgres.md` (why not Temporal/Celery)
+- [x] Tables: `workflow_runs`, `steps`, `tasks` (queue), with status state machines
+- [x] Python API: define a workflow as a function; `ctx.step("name", fn, *args)` persists results
+- [x] Workers claim tasks with `FOR UPDATE SKIP LOCKED`, hold a lease, send heartbeats
+- [x] Reclaim expired leases; retries with exponential backoff + max attempts
+- [x] Idempotency keys for side-effecting steps
+- [x] Pause/resume a workflow while it waits on an external signal (needed later for human approval)
+- [x] Tests: crash mid-step → resumes; two workers never run the same task; retries stop at the limit
+- [x] `docs/adr/0001-build-own-engine-on-postgres.md` (why not Temporal/Celery)
 
 **Study now:** Postgres transactions and row locks, at-least-once vs exactly-once delivery, idempotency, leases and heartbeats.
 
-**Done when:** a demo workflow with 5 steps survives `kill -9` of its worker at any step and finishes correctly when a new worker starts.
+**Done when:** a demo workflow with 5 steps survives `kill -9` of its worker at any step and finishes correctly when a new worker starts. ✅ (verified 2026-12-15: `tests/test_crash_recovery.py`, kill at each of steps 1–5)
+
+**Notes / changes:**
+- Replay model: workflows re-run from the top; `ctx.step` returns stored results. Code outside steps must be deterministic.
+- `steps` stores completed steps only (no per-step state machine); attempts and errors live on `tasks`.
+- Added a `signals` table for pause/resume, and a partial unique index: at most one active task per run.
+- Fencing token = (`lease_owner`, `attempts`); step writes check it in the same transaction.
+- Side effects use `ctx.effect`, which passes a deterministic idempotency key `"{run_id}/{name}"`.
+- Retries re-run the whole task; replay means only the failed step actually runs again.
+- Workers poll (0.5 s); LISTEN/NOTIFY is a possible Phase 7 optimisation. No jitter on backoff yet.
+- Tests run in a separate `aisre_test` database.
 
 ---
 

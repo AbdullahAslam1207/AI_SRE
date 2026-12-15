@@ -4,7 +4,7 @@
 
 UV_ENV := uv run --env-file .env
 
-.PHONY: help setup db-up db-down migrate test lint fmt
+.PHONY: help setup db-up db-down migrate test lint fmt worker demo
 
 help:
 	@echo "setup    install deps + git hooks, create .env if missing"
@@ -14,6 +14,8 @@ help:
 	@echo "test     run the test suite (needs db-up)"
 	@echo "lint     ruff + mypy"
 	@echo "fmt      auto-format and auto-fix lint issues"
+	@echo "worker   run a workflow worker (Ctrl+C to stop)"
+	@echo "demo     start the 5-step demo workflow (prints its run id)"
 
 setup:
 	uv sync
@@ -43,3 +45,9 @@ lint:
 fmt:
 	uv run ruff format .
 	uv run ruff check --fix .
+
+worker:
+	$(UV_ENV) aisre worker
+
+demo:
+	$(UV_ENV) aisre demo

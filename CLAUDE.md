@@ -82,11 +82,15 @@ make migrate      # alembic upgrade head
 make test         # pytest (needs db-up)
 make lint         # ruff check + ruff format --check + mypy
 make fmt          # ruff format + ruff check --fix
+make worker       # aisre worker: run a workflow worker (Ctrl+C stops after the current task)
+make demo         # aisre demo: start the 5-step demo workflow, prints the run id
+                  # aisre status <run_id>: show a run, its steps and tasks
 make kind-up      # (Phase 2) create kind cluster + install monitoring + demo app
 make kind-down    # (Phase 2)
 ```
 Running a tool directly with DB settings: `uv run --env-file .env <cmd>` (e.g. `alembic current`).
 Make on Windows is GnuWin32 Make 3.81; keep recipes to plain `uv`/`docker` commands so they work under both `sh` and `cmd.exe`.
+Tests use a separate `aisre_test` database (created and migrated by `tests/conftest.py`); they never touch dev data.
 
 ### Workflow conventions
 - Small, focused commits with conventional messages (`feat(engine): ...`, `fix(tools): ...`).

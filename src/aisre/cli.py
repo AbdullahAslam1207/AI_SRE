@@ -89,7 +89,8 @@ def show_status(args: argparse.Namespace) -> int:
     print("steps:")
     for s in run["steps"]:
         took = (s["finished_at"] - s["started_at"]).total_seconds()
-        print(f"  {s['step_name']:<20} {took:6.2f}s  finished {s['finished_at']:%H:%M:%S}")
+        finished = s["finished_at"].astimezone()  # DB returns UTC; show local time
+        print(f"  {s['step_name']:<20} {took:6.2f}s  finished {finished:%H:%M:%S}")
     print("tasks:")
     for t in run["tasks"]:
         print(
