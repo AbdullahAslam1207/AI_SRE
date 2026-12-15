@@ -26,9 +26,13 @@ def test_db_url() -> str:
     try:
         admin = psycopg.connect(database_url(), autocommit=True, connect_timeout=3)
     except psycopg.OperationalError as exc:
-        pytest.fail(f"Cannot reach Postgres — is it running? Try `make db-up`.\n{exc}", pytrace=False)
+        pytest.fail(
+            f"Cannot reach Postgres — is it running? Try `make db-up`.\n{exc}", pytrace=False
+        )
     with admin:
-        exists = admin.execute("SELECT 1 FROM pg_database WHERE datname = %s", (TEST_DB,)).fetchone()
+        exists = admin.execute(
+            "SELECT 1 FROM pg_database WHERE datname = %s", (TEST_DB,)
+        ).fetchone()
         if not exists:
             admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(TEST_DB)))
     os.environ["POSTGRES_DB"] = TEST_DB

@@ -32,7 +32,8 @@ def upgrade() -> None:
             workflow_name text NOT NULL,
             input         jsonb NOT NULL,
             status        text NOT NULL DEFAULT 'pending'
-                          CHECK (status IN ('pending', 'running', 'waiting', 'completed', 'failed')),
+                          CHECK (status IN ('pending', 'running', 'waiting',
+                                            'completed', 'failed')),
             result        jsonb,
             error         text,
             created_at    timestamptz NOT NULL DEFAULT now(),
