@@ -1,5 +1,4 @@
 # Secrets — never commit. Copy .env.example instead.
-.env
 
 # Python
 __pycache__/
@@ -15,7 +14,8 @@ dist/
 .ruff_cache/
 
 # Editors / OS
-.vscode/
 .idea/
 Thumbs.db
 .DS_Store
+config.bat
+node_modules

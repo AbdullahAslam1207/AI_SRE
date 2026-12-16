@@ -3,6 +3,9 @@
 `api` and `chaos` subcommands are added in later phases.
 """
 
+import utils.http_session
+import utils.transport
+import utils.session
 import argparse
 import logging
 import signal
